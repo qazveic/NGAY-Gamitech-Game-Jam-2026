@@ -308,8 +308,8 @@ func _create_laser_lines() -> void:
 	for i in range(3):
 		var warning := _new_laser_line(Color(1.0, 0.72, 0.2, 0.42), laser_width * 1.8)
 		var beam := _new_laser_line(Color(1.0, 0.16, 0.12, 1.0), laser_width)
-		scene_root.add_child(warning)
-		scene_root.add_child(beam)
+		scene_root.call_deferred("add_child", warning)
+		scene_root.call_deferred("add_child", beam)
 		_warning_lines.append(warning)
 		_beam_lines.append(beam)
 
