@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(48, 48)
+
+[node name="root" type="Node2D" unique_id=1487148722]
+
+[node name="BackgroundLayer" type="CanvasLayer" parent="." unique_id=1252453800]
+layer = -1
+
+[node name="Background" type="ColorRect" parent="BackgroundLayer" unique_id=1252453803]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.11, 0.13, 0.17, 1)
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=343422104]
+position = Vector2(576, 324)
+script = ExtResource("1_player")
+
+[node name="Square" type="ColorRect" parent="Player" unique_id=558334807]
+offset_left = -24.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = 24.0
+color = Color(0.25, 0.78, 0.96, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=161227586]
+shape = SubResource("RectangleShape2D_player")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=126658261]
+
+[node name="HintLabel" type="Label" parent="HUD" unique_id=1982145594]
+offset_left = 16.0
+offset_top = 16.0
+text = "Move: WASD or Arrow Keys"
