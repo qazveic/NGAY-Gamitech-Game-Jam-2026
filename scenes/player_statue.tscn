@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player_statue.gd" id="1_statue"]
+[ext_resource type="Texture2D" path="res://assets/facing_arrow.png" id="2_arrow"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_statue"]
+size = Vector2(48, 48)
+
+[node name="PlayerStatue" type="StaticBody2D" groups=["statue"]]
+z_index = -1
+scale = Vector2(1.2, 1.2)
+script = ExtResource("1_statue")
+
+[node name="Square" type="ColorRect" parent="."]
+offset_left = -24.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = 24.0
+color = Color(0.52, 0.54, 0.58, 1)
+
+[node name="FacingArrow" type="Sprite2D" parent="."]
+modulate = Color(0.62, 0.64, 0.68, 1)
+texture_filter = 1
+position = Vector2(40, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("2_arrow")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_statue")

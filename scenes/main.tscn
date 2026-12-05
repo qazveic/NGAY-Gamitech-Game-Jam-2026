@@ -4,6 +4,8 @@
 [ext_resource type="Texture2D" uid="uid://ds5pk5uirxokx" path="res://assets/facing_arrow.png" id="2_arrow"]
 [ext_resource type="Script" uid="uid://bejnimfnrnoxj" path="res://scripts/health_bar.gd" id="3_health_bar"]
 [ext_resource type="Script" uid="uid://k54nqjubv0q" path="res://scripts/arena.gd" id="4_arena"]
+[ext_resource type="PackedScene" path="res://scenes/boss.tscn" id="5_boss"]
+[ext_resource type="Script" path="res://scripts/respawn_label.gd" id="6_respawn_label"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(48, 48)
@@ -18,6 +20,14 @@ border_color = Color(0.85, 0.9, 0.95, 0.6)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
 bg_color = Color(0.22, 0.85, 0.45, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_hp_fill"]
+bg_color = Color(0.88, 0.24, 0.42, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -66,6 +76,11 @@ zoom = Vector2(0.6, 0.6)
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
+[node name="Boss" parent="." instance=ExtResource("5_boss")]
+position = Vector2(380, -180)
+player_path = NodePath("../Player")
+arena_path = NodePath("../Arena")
+
 [node name="HUD" type="CanvasLayer" parent="." unique_id=126658261]
 
 [node name="HintLabel" type="Label" parent="HUD" unique_id=1982145594]
@@ -81,7 +96,7 @@ offset_bottom = 72.0
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
 max_value = 10.0
-step = 1.0
+step = 0.01
 value = 10.0
 show_percentage = false
 script = ExtResource("3_health_bar")
@@ -97,3 +112,55 @@ grow_vertical = 2
 text = "HP: 10 / 10"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="BossHealthBar" type="ProgressBar" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -296.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 42.0
+grow_horizontal = 0
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_boss_hp_fill")
+max_value = 30.0
+step = 0.01
+value = 30.0
+show_percentage = false
+script = ExtResource("3_health_bar")
+player_path = NodePath("../../Boss")
+label_prefix = "BOSS"
+dead_text = "BOSS DEFEATED"
+
+[node name="HealthLabel" type="Label" parent="HUD/BossHealthBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "BOSS: 30 / 30"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RespawnLabel" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -40.0
+offset_right = 160.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 28
+text = "YOU DIED
+Respawning in 5..."
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("6_respawn_label")
+player_path = NodePath("../../Player")

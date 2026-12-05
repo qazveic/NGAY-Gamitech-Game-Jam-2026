@@ -1,32 +1,47 @@
 extends CharacterBody2D
 ## Top-down 2D square player that moves along the X and Y axes.
 
-signal health_changed(current_health: int, max_health: int)
+signal health_changed(current_health: float, max_health: float)
 signal died
+signal respawn_countdown_changed(seconds_left: float)
+signal respawned
 
-@export var speed: float = 400.0
-@export var acceleration: float = 1200.0
-@export var deceleration: float = 1200.0
+@export var speed: float = 320.0
+@export var acceleration: float = 1000.0
+@export var deceleration: float = 1000.0
 @export var half_size: float = 24.0
 
 @export_group("Combat")
 @export var bullet_scene: PackedScene = preload("res://scenes/bullet.tscn")
 @export var fire_interval: float = 0.2
 @export var muzzle_offset: float = 54.0
+@export var bullet_damage: float = 1.0
+@export var bullet_speed: float = 650.0
+@export var bullet_color: Color = Color(1.0, 0.85, 0.25, 1.0)
 
 @export_group("Health")
-@export var max_health: int = 10
+@export var max_health: float = 10.0
+@export var respawn_delay: float = 5.0
+@export var statue_scene: PackedScene = preload("res://scenes/player_statue.tscn")
 
 @export_group("Arena")
 @export var arena_path: NodePath
 @export var arena_radius: float = 1600.0
 @export var arena_center: Vector2 = Vector2.ZERO
 
-var current_health: int = 10
+var current_health: float = 10.0
+var _is_dead: bool = false
+var _respawn_timer: float = 0.0
 var _fire_cooldown: float = 0.0
+var _spawn_position: Vector2 = Vector2.ZERO
+
+@onready var _collision_shape: CollisionShape2D = $CollisionShape2D
 
 
 func _ready() -> void:
+	add_to_group(&"player")
+	_spawn_position = global_position
+
 	var arena := get_node_or_null(arena_path)
 	if arena is Node2D:
 		arena_center = (arena as Node2D).global_position
@@ -39,10 +54,19 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _is_dead:
+		return
 	_rotate_toward_mouse()
 
 
 func _physics_process(delta: float) -> void:
+	if _is_dead:
+		_respawn_timer = maxf(_respawn_timer - delta, 0.0)
+		respawn_countdown_changed.emit(_respawn_timer)
+		if _respawn_timer <= 0.0:
+			_respawn()
+		return
+
 	var direction := _get_move_direction()
 	var target_velocity := direction * speed
 
@@ -56,20 +80,89 @@ func _physics_process(delta: float) -> void:
 	_handle_auto_fire(delta)
 
 
-func take_damage(amount: int = 1) -> void:
-	if amount <= 0 or current_health <= 0:
-		return
-	current_health = maxi(current_health - amount, 0)
-	health_changed.emit(current_health, max_health)
-	if current_health == 0:
-		died.emit()
+func is_alive() -> bool:
+	return not _is_dead
 
 
-func heal(amount: int = 1) -> void:
-	if amount <= 0 or current_health <= 0:
+func take_damage(amount: float = 1.0) -> void:
+	if _is_dead or amount <= 0.0 or current_health <= 0.0:
 		return
-	current_health = mini(current_health + amount, max_health)
+	current_health = maxf(current_health - amount, 0.0)
 	health_changed.emit(current_health, max_health)
+	if current_health <= 0.0:
+		_die()
+
+
+func heal(amount: float = 1.0) -> void:
+	if _is_dead or amount <= 0.0 or current_health <= 0.0:
+		return
+	current_health = minf(current_health + amount, max_health)
+	health_changed.emit(current_health, max_health)
+
+
+func _die() -> void:
+	_is_dead = true
+	_respawn_timer = respawn_delay
+	velocity = Vector2.ZERO
+	visible = false
+	if _collision_shape != null:
+		_collision_shape.set_deferred("disabled", true)
+	_spawn_statue()
+	died.emit()
+	respawn_countdown_changed.emit(_respawn_timer)
+
+
+func _respawn() -> void:
+	_is_dead = false
+	_respawn_timer = 0.0
+	_fire_cooldown = 0.0
+	velocity = Vector2.ZERO
+	global_position = _find_safe_respawn_position()
+	visible = true
+	if _collision_shape != null:
+		_collision_shape.set_deferred("disabled", false)
+	current_health = max_health
+	health_changed.emit(current_health, max_health)
+	respawned.emit()
+
+
+func _spawn_statue() -> void:
+	if statue_scene == null or get_parent() == null:
+		return
+	var statue := statue_scene.instantiate()
+	get_parent().call_deferred("add_child", statue)
+	if statue is Node2D:
+		var statue_node := statue as Node2D
+		statue_node.global_position = global_position
+		statue_node.rotation = rotation
+
+
+func _find_safe_respawn_position() -> Vector2:
+	var clearance := 72.0
+	var statues := get_tree().get_nodes_in_group(&"statue")
+	if _is_position_clear_of_statues(_spawn_position, statues, clearance):
+		return _spawn_position
+
+	var max_arena_dist := maxf(arena_radius - half_size, 0.0)
+	for ring in range(1, 8):
+		var ring_dist := float(ring) * 80.0
+		for step in range(12):
+			var angle := float(step) * (TAU / 12.0)
+			var candidate := _spawn_position + Vector2.from_angle(angle) * ring_dist
+			if (candidate - arena_center).length_squared() <= max_arena_dist * max_arena_dist:
+				if _is_position_clear_of_statues(candidate, statues, clearance):
+					return candidate
+
+	return _spawn_position
+
+
+func _is_position_clear_of_statues(pos: Vector2, statues: Array, clearance: float) -> bool:
+	var min_dist_sq := clearance * clearance
+	for node in statues:
+		if node is Node2D and is_instance_valid(node):
+			if pos.distance_squared_to((node as Node2D).global_position) < min_dist_sq:
+				return false
+	return true
 
 
 func _handle_auto_fire(delta: float) -> void:
@@ -86,8 +179,16 @@ func _shoot() -> void:
 	var forward := Vector2.RIGHT.rotated(rotation)
 	get_parent().add_child(bullet)
 	bullet.global_position = global_position + forward * muzzle_offset
-	bullet.rotation = rotation
-	bullet.set("direction", forward)
+	if bullet.has_method("configure"):
+		bullet.configure(
+			forward,
+			bullet_damage,
+			&"boss",
+			self,
+			1.0,
+			bullet_color,
+			bullet_speed
+		)
 
 
 func _rotate_toward_mouse() -> void:
