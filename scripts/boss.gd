@@ -22,7 +22,7 @@ var move_speed: float = 400.0
 
 @export_group("Combat")
 @export var bullet_scene: PackedScene = preload("res://scenes/bullet.tscn")
-@export var bullet_speed_ratio: float = 0.9
+@export var bullet_speed_ratio: float = 0.8
 var bullet_speed: float = 400.0
 @export var bullet_scale: float = 1.8
 @export var bullet_color: Color = Color(1.0, 0.35, 0.25, 1.0)

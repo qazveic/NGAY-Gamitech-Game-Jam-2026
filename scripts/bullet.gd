@@ -5,7 +5,7 @@ extends Area2D
 @export var damage: float = 1.0
 @export var lifetime: float = 3.0
 
-var direction: Vector2 = Vector2.RIGHT
+var launch_direction: Vector2 = Vector2.RIGHT
 var target_group: StringName = &""
 var shooter: Node2D = null
 
@@ -25,19 +25,20 @@ func configure(
 	p_color: Color = Color(1.0, 0.85, 0.25, 1.0),
 	p_speed: float = 650.0
 ) -> void:
-	direction = p_direction.normalized()
+	# Simpan arah saat ditembak; arah ini tidak berubah selama peluru terbang.
+	launch_direction = p_direction.normalized()
 	damage = p_damage
 	target_group = p_target_group
 	shooter = p_shooter
 	speed = p_speed
-	rotation = direction.angle()
+	rotation = launch_direction.angle()
 	scale = Vector2(p_scale, p_scale)
 	if _visual != null:
 		_visual.color = p_color
 
 
 func _physics_process(delta: float) -> void:
-	global_position += direction * speed * delta
+	global_position += launch_direction * speed * delta
 	lifetime -= delta
 	if lifetime <= 0.0:
 		queue_free()
