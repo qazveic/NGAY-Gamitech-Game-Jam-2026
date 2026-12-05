@@ -4,8 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://ds5pk5uirxokx" path="res://assets/facing_arrow.png" id="2_arrow"]
 [ext_resource type="Script" uid="uid://bejnimfnrnoxj" path="res://scripts/health_bar.gd" id="3_health_bar"]
 [ext_resource type="Script" uid="uid://k54nqjubv0q" path="res://scripts/arena.gd" id="4_arena"]
-[ext_resource type="PackedScene" path="res://scenes/boss.tscn" id="5_boss"]
-[ext_resource type="Script" path="res://scripts/respawn_label.gd" id="6_respawn_label"]
+[ext_resource type="PackedScene" uid="uid://4vxrmjtkcqi5" path="res://scenes/boss.tscn" id="5_boss"]
+[ext_resource type="Script" uid="uid://dq1xfsxefpv3c" path="res://scripts/respawn_label.gd" id="6_respawn_label"]
+[ext_resource type="Script" path="res://scripts/boss_timer.gd" id="7_boss_timer"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(48, 48)
@@ -20,14 +21,6 @@ border_color = Color(0.85, 0.9, 0.95, 0.6)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
 bg_color = Color(0.22, 0.85, 0.45, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0, 0, 0, 0)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_hp_fill"]
-bg_color = Color(0.88, 0.24, 0.42, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -76,7 +69,7 @@ zoom = Vector2(0.6, 0.6)
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
-[node name="Boss" parent="." instance=ExtResource("5_boss")]
+[node name="Boss" parent="." unique_id=1536212869 instance=ExtResource("5_boss")]
 position = Vector2(380, -180)
 player_path = NodePath("../Player")
 arena_path = NodePath("../Arena")
@@ -96,7 +89,6 @@ offset_bottom = 72.0
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
 max_value = 10.0
-step = 0.01
 value = 10.0
 show_percentage = false
 script = ExtResource("3_health_bar")
@@ -113,38 +105,26 @@ text = "HP: 10 / 10"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BossHealthBar" type="ProgressBar" parent="HUD"]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -296.0
-offset_top = 16.0
-offset_right = -16.0
-offset_bottom = 42.0
-grow_horizontal = 0
-theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_boss_hp_fill")
-max_value = 30.0
-step = 0.01
-value = 30.0
-show_percentage = false
-script = ExtResource("3_health_bar")
-player_path = NodePath("../../Boss")
-label_prefix = "BOSS"
-dead_text = "BOSS DEFEATED"
-
-[node name="HealthLabel" type="Label" parent="HUD/BossHealthBar"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+[node name="BossTimer" type="Label" parent="HUD" unique_id=1612155397]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.0
+offset_top = 12.0
+offset_right = 180.0
+offset_bottom = 58.0
 grow_horizontal = 2
-grow_vertical = 2
-text = "BOSS: 30 / 30"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 36
+text = "BOSS: 05:00"
 horizontal_alignment = 1
 vertical_alignment = 1
+script = ExtResource("7_boss_timer")
+boss_path = NodePath("../../Boss")
 
-[node name="RespawnLabel" type="Label" parent="HUD"]
+[node name="RespawnLabel" type="Label" parent="HUD" unique_id=2041613897]
 visible = false
 anchors_preset = 8
 anchor_left = 0.5

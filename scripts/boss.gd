@@ -173,7 +173,7 @@ func take_damage(_amount: float = 1.0) -> void:
 		return
 
 	# Each player bullet hit shortens the boss countdown by three seconds.
-	time_remaining = maxf(time_remaining - 3.0, 0.0)
+	time_remaining = maxf(time_remaining - 0.5, 0.0)
 	timer_changed.emit(time_remaining, countdown_duration)
 	if time_remaining <= 0.0:
 		_win()
