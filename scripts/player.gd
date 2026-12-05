@@ -16,7 +16,7 @@ signal respawned
 @export var fire_interval: float = 0.2
 @export var muzzle_offset: float = 54.0
 @export var bullet_damage: float = 1.0
-@export var bullet_speed: float = 650.0
+@export var bullet_speed: float = 1200.0
 @export var bullet_color: Color = Color(1.0, 0.85, 0.25, 1.0)
 
 @export_group("Health")
@@ -77,7 +77,10 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_clamp_to_arena()
-	_handle_auto_fire(delta)
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_handle_auto_fire(delta)
+	else:
+		_fire_cooldown = 0.0
 
 
 func is_alive() -> bool:

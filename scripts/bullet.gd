@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body == shooter:
 		return
-	if body.is_in_group(&"statue") and target_group == &"player":
+	if body.is_in_group(&"statue"):
 		queue_free()
 		return
 	if target_group != &"" and not body.is_in_group(target_group):
