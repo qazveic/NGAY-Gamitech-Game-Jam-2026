@@ -2,7 +2,7 @@
 extends Node2D
 ## World-space arena that draws a background grid and a circular barrier.
 
-@export var radius: float = 1600.0:
+@export var radius: float = 1360.0:
 	set(value):
 		radius = maxf(value, 100.0)
 		queue_redraw()

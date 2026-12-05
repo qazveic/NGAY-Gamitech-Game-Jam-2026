@@ -26,7 +26,7 @@ signal respawned
 
 @export_group("Arena")
 @export var arena_path: NodePath
-@export var arena_radius: float = 1600.0
+@export var arena_radius: float = 1360.0
 @export var arena_center: Vector2 = Vector2.ZERO
 
 var current_health: float = 10.0
@@ -169,8 +169,8 @@ func _is_position_clear_of_statues(pos: Vector2, statues: Array, clearance: floa
 
 
 func _handle_auto_fire(delta: float) -> void:
-	_fire_cooldown -= delta
-	if _fire_cooldown <= 0.0:
+	_fire_cooldown = maxf(_fire_cooldown - delta, 0.0)
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _fire_cooldown <= 0.0:
 		_shoot()
 		_fire_cooldown = fire_interval
 
@@ -192,6 +192,7 @@ func _shoot() -> void:
 			bullet_color,
 			bullet_speed
 		)
+		bullet.set("lifetime", float(bullet.get("lifetime")) * 0.576)
 
 
 func _rotate_toward_mouse() -> void:

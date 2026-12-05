@@ -7,7 +7,8 @@ signal died
 @export var half_size: float = 48.0
 
 @export_group("Movement")
-@export var move_speed: float = 200.0
+@export var move_speed_ratio: float = 0.8
+var move_speed: float = 400.0
 @export var move_acceleration: float = 500.0
 @export var bounce_restitution: float = 0.85
 @export var direction_change_min: float = 1.2
@@ -21,7 +22,8 @@ signal died
 
 @export_group("Combat")
 @export var bullet_scene: PackedScene = preload("res://scenes/bullet.tscn")
-@export var bullet_speed: float = 520.0
+@export var bullet_speed_ratio: float = 0.9
+var bullet_speed: float = 400.0
 @export var bullet_scale: float = 1.8
 @export var bullet_color: Color = Color(1.0, 0.35, 0.25, 1.0)
 @export var bullet_damage: float = 1.5
@@ -36,7 +38,7 @@ signal died
 @export var countdown_duration: float = 300.0
 
 @export_group("Minute Laser")
-@export var laser_warning_duration: float = 1.1
+@export var laser_warning_duration: float = 2.0
 @export var laser_active_duration: float = 0.9
 @export var laser_interval: float = 15.0
 @export var laser_sweep_180_duration: float = 1.5
@@ -117,6 +119,11 @@ func _ready() -> void:
 	var player_node := get_node_or_null(player_path)
 	if player_node is Node2D:
 		_player = player_node as Node2D
+		var player_speed_value = _player.get("speed")
+		if player_speed_value != null:
+			var base_speed := float(player_speed_value)
+			move_speed = base_speed * maxf(move_speed_ratio, 0.0)
+			bullet_speed = base_speed * maxf(bullet_speed_ratio, 0.0)
 		if _player.has_signal("died"):
 			_player.died.connect(_on_player_died)
 		if _player.has_signal("respawned"):
@@ -321,6 +328,7 @@ func _spawn_bullet(shoot_dir: Vector2) -> void:
 	bullet.global_position = global_position + shoot_dir * muzzle_offset
 	if bullet.has_method("configure"):
 		bullet.configure(shoot_dir, bullet_damage, &"player", self, bullet_scale, bullet_color, bullet_speed)
+		bullet.set("lifetime", 5.0)
 
 
 func _can_aim_at_player() -> bool:
