@@ -6,10 +6,10 @@ signal died
 signal respawn_countdown_changed(seconds_left: float)
 signal respawned
 
-@export var speed: float = 320.0
-@export var acceleration: float = 1000.0
-@export var deceleration: float = 1000.0
-@export var half_size: float = 24.0
+@export var speed: float = 500.0
+@export var acceleration: float = 1500.0
+@export var deceleration: float = 1500.0
+@export var half_size: float = 25.0
 
 @export_group("Combat")
 @export var bullet_scene: PackedScene = preload("res://scenes/bullet.tscn")

@@ -21,9 +21,6 @@ FunplayMcpRuntimeBridge="*res://addons/funplay_mcp/runtime/funplay_mcp_runtime_b
 
 [display]
 
-window/size/mode=2
-window/size/minimize_disabled=true
-window/size/maximize_disabled=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

@@ -1,27 +1,27 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://4vxrmjtkcqi5"]
 
-[ext_resource type="Script" path="res://scripts/boss.gd" id="1_boss"]
+[ext_resource type="Script" uid="uid://chbn0mancu3fl" path="res://scripts/boss.gd" id="1_boss"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_boss"]
-size = Vector2(96, 96)
+size = Vector2(154, 146)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_boss_contact"]
-size = Vector2(98, 98)
+size = Vector2(154, 146)
 
-[node name="Boss" type="CharacterBody2D"]
+[node name="Boss" type="CharacterBody2D" unique_id=412456383]
 script = ExtResource("1_boss")
 
-[node name="Square" type="ColorRect" parent="."]
-offset_left = -48.0
-offset_top = -48.0
-offset_right = 48.0
-offset_bottom = 48.0
+[node name="Square" type="ColorRect" parent="." unique_id=608774624]
+offset_left = -77.0
+offset_top = -73.0
+offset_right = 77.0
+offset_bottom = 73.0
 color = Color(0.88, 0.24, 0.42, 1)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1911633575]
 shape = SubResource("RectangleShape2D_boss")
 
-[node name="ContactArea" type="Area2D" parent="."]
+[node name="ContactArea" type="Area2D" parent="." unique_id=1691622139]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea" unique_id=378495841]
 shape = SubResource("RectangleShape2D_boss_contact")
