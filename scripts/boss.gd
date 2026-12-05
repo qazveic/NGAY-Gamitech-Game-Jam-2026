@@ -38,8 +38,22 @@ signal died
 @export_group("Minute Laser")
 @export var laser_warning_duration: float = 1.1
 @export var laser_active_duration: float = 0.9
+@export var laser_interval: float = 15.0
+@export var laser_sweep_180_duration: float = 1.5
+@export var laser_spin_360_duration: float = 2.2
+@export var laser_bounce_duration: float = 1.3
+@export var laser_follow_duration: float = 2.2
+@export var laser_follow_turn_speed: float = 1.15
+@export var laser_max_bounces: int = 4
 @export var laser_width: float = 24.0
 @export var laser_range: float = 3200.0
+
+enum LaserPattern {
+	SWEEP_180,
+	SPIN_360,
+	BOUNCE,
+	FOLLOW_PLAYER,
+}
 
 @export_group("Arena")
 @export var arena_path: NodePath
@@ -62,14 +76,16 @@ var _contact_damage_timer: float = 0.0
 var _player: Node2D = null
 
 var _next_laser_time: float = 240.0
-var _laser_count: int = 0
-var _laser_pattern: int = 0
+var _laser_pattern: int = LaserPattern.SWEEP_180
 var _laser_phase: int = 0 # 0 idle, 1 warning, 2 firing
 var _laser_phase_time: float = 0.0
 var _laser_elapsed: float = 0.0
 var _laser_base_angle: float = 0.0
+var _laser_current_angle: float = 0.0
+var _laser_spin_sign: float = 1.0
 var _warning_lines: Array[Line2D] = []
 var _beam_lines: Array[Line2D] = []
+var _telegraph_arc_line: Line2D = null
 
 @onready var _contact_area: Area2D = $ContactArea
 
@@ -78,9 +94,16 @@ func _ready() -> void:
 	add_to_group(&"boss")
 	countdown_duration = maxf(countdown_duration, 1.0)
 	time_remaining = countdown_duration
-	_next_laser_time = countdown_duration - 60.0
+	_next_laser_time = maxf(countdown_duration - 60.0, 0.0)
 	laser_warning_duration = maxf(laser_warning_duration, 0.2)
 	laser_active_duration = maxf(laser_active_duration, 0.1)
+	laser_interval = maxf(laser_interval, 1.0)
+	laser_sweep_180_duration = maxf(laser_sweep_180_duration, 0.2)
+	laser_spin_360_duration = maxf(laser_spin_360_duration, 0.2)
+	laser_bounce_duration = maxf(laser_bounce_duration, 0.2)
+	laser_follow_duration = maxf(laser_follow_duration, 0.2)
+	laser_follow_turn_speed = maxf(laser_follow_turn_speed, 0.1)
+	laser_max_bounces = maxi(laser_max_bounces, 1)
 	laser_width = maxf(laser_width, 4.0)
 
 	var arena := get_node_or_null(arena_path)
@@ -118,7 +141,7 @@ func _process(delta: float) -> void:
 		_win()
 		return
 
-	# The first laser fires after one minute of survival, then once per minute.
+	# Fires at minute 4, 3, 2, 1 and repeats every laser_interval (15s) inside each minute tier.
 	if _laser_phase == 0 and _next_laser_time > 0.0 and time_remaining <= _next_laser_time:
 		_begin_minute_laser()
 
@@ -168,8 +191,7 @@ func _win() -> void:
 func _on_player_died() -> void:
 	time_remaining = countdown_duration
 	_timer_running = false
-	_next_laser_time = countdown_duration - 60.0
-	_laser_count = 0
+	_next_laser_time = maxf(countdown_duration - 60.0, 0.0)
 	_cancel_laser()
 	timer_changed.emit(time_remaining, countdown_duration)
 
@@ -318,6 +340,8 @@ func _create_laser_lines() -> void:
 		scene_root.call_deferred("add_child", beam)
 		_warning_lines.append(warning)
 		_beam_lines.append(beam)
+	_telegraph_arc_line = _new_laser_line(Color(1.0, 0.72, 0.2, 0.45), 6.0)
+	scene_root.call_deferred("add_child", _telegraph_arc_line)
 
 
 func _new_laser_line(color: Color, width_value: float) -> Line2D:
@@ -327,40 +351,72 @@ func _new_laser_line(color: Color, width_value: float) -> Line2D:
 	line.default_color = color
 	line.z_index = 20
 	line.antialiased = true
+	line.joint_mode = Line2D.LINE_JOINT_ROUND
+	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	line.end_cap_mode = Line2D.LINE_CAP_ROUND
 	line.hide()
 	return line
 
 
+func _get_laser_pattern_for_time(seconds_left: float) -> int:
+	if seconds_left > 180.0:
+		return LaserPattern.SWEEP_180
+	if seconds_left > 120.0:
+		return LaserPattern.SPIN_360
+	if seconds_left > 60.0:
+		return LaserPattern.BOUNCE
+	return LaserPattern.FOLLOW_PLAYER
+
+
+func _get_laser_active_duration() -> float:
+	match _laser_pattern:
+		LaserPattern.SWEEP_180:
+			return laser_sweep_180_duration
+		LaserPattern.SPIN_360:
+			return laser_spin_360_duration
+		LaserPattern.BOUNCE:
+			return laser_bounce_duration
+		LaserPattern.FOLLOW_PLAYER:
+			return laser_follow_duration
+	return laser_active_duration
+
+
 func _begin_minute_laser() -> void:
 	if not _can_aim_at_player():
-		# Keep the minute mark queued until the player is alive.
+		# Keep the scheduled mark queued until the player is alive.
 		return
 
-	_laser_pattern = _laser_count % 4
-	_laser_count += 1
+	_laser_pattern = _get_laser_pattern_for_time(time_remaining)
 	_laser_base_angle = _aim_angle_at_player()
+	_laser_current_angle = _laser_base_angle
+	_laser_spin_sign = -1.0 if randf() < 0.5 else 1.0
 	_laser_phase = 1
 	_laser_phase_time = laser_warning_duration
 	_laser_elapsed = 0.0
 
 
-func _get_laser_directions() -> Array[Vector2]:
-	var aim := Vector2.from_angle(_laser_base_angle)
-	var directions: Array[Vector2] = []
+func _get_laser_direction_for_phase(warning: bool, delta: float) -> Vector2:
+	var active_duration := _get_laser_active_duration()
 	match _laser_pattern:
-		0:
-			directions.append(aim)
-		1:
-			directions.append(aim)
-			directions.append(aim.rotated(PI * 0.5))
-		2:
-			directions.append(aim.rotated(-0.32))
-			directions.append(aim)
-			directions.append(aim.rotated(0.32))
-		3:
-			var spin_angle := _laser_base_angle + _laser_elapsed * 2.6
-			directions.append(Vector2.from_angle(spin_angle))
-	return directions
+		LaserPattern.SWEEP_180:
+			var start_angle := _laser_base_angle - _laser_spin_sign * (PI * 0.5)
+			if warning:
+				return Vector2.from_angle(start_angle)
+			var progress := clampf(_laser_elapsed / active_duration, 0.0, 1.0)
+			return Vector2.from_angle(start_angle + _laser_spin_sign * PI * progress)
+		LaserPattern.SPIN_360:
+			if warning:
+				return Vector2.from_angle(_laser_base_angle)
+			var progress := clampf(_laser_elapsed / active_duration, 0.0, 1.0)
+			return Vector2.from_angle(_laser_base_angle + _laser_spin_sign * TAU * progress)
+		LaserPattern.BOUNCE:
+			return Vector2.from_angle(_laser_base_angle)
+		LaserPattern.FOLLOW_PLAYER:
+			if not warning:
+				var target_angle := _aim_angle_at_player()
+				_laser_current_angle = rotate_toward(_laser_current_angle, target_angle, laser_follow_turn_speed * delta)
+			return Vector2.from_angle(_laser_current_angle)
+	return Vector2.from_angle(_laser_base_angle)
 
 
 func _update_laser(delta: float) -> void:
@@ -369,22 +425,47 @@ func _update_laser(delta: float) -> void:
 
 	_laser_phase_time -= delta
 	if _laser_phase == 1:
-		_refresh_laser_lines(_get_laser_directions(), true)
+		var direction := _get_laser_direction_for_phase(true, delta)
+		_refresh_laser_lines([direction], true)
+		_refresh_telegraph_arc(true)
 		if _laser_phase_time <= 0.0:
 			_laser_phase = 2
-			_laser_phase_time = laser_active_duration
+			_laser_phase_time = _get_laser_active_duration()
 			_laser_elapsed = 0.0
+			_laser_current_angle = _laser_base_angle
+			_refresh_telegraph_arc(false)
 	elif _laser_phase == 2:
 		_laser_elapsed += delta
-		var directions := _get_laser_directions()
-		if _laser_pattern == 0:
-			# The first minute's beam sweeps across the locked target lane.
-			var sweep := sin((_laser_elapsed / laser_active_duration) * TAU) * 0.34
-			directions[0] = Vector2.from_angle(_laser_base_angle + sweep)
-		_refresh_laser_lines(directions, false)
+		var direction := _get_laser_direction_for_phase(false, delta)
+		_refresh_laser_lines([direction], false)
 		if _laser_phase_time <= 0.0:
 			_cancel_laser()
-			_next_laser_time -= 60.0
+			_next_laser_time = floorf(maxf(time_remaining - 0.001, 0.0) / laser_interval) * laser_interval
+
+
+func _refresh_telegraph_arc(visible_arc: bool) -> void:
+	if _telegraph_arc_line == null:
+		return
+	if not visible_arc or (_laser_pattern != LaserPattern.SWEEP_180 and _laser_pattern != LaserPattern.SPIN_360):
+		_telegraph_arc_line.hide()
+		return
+
+	var arc_radius := maxf(half_size + 72.0, 120.0)
+	var start_angle := _laser_base_angle
+	var sweep_angle := _laser_spin_sign * TAU
+	var steps := 48
+	if _laser_pattern == LaserPattern.SWEEP_180:
+		start_angle = _laser_base_angle - _laser_spin_sign * (PI * 0.5)
+		sweep_angle = _laser_spin_sign * PI
+		steps = 28
+
+	_telegraph_arc_line.global_position = Vector2.ZERO
+	_telegraph_arc_line.clear_points()
+	for i in range(steps + 1):
+		var t := float(i) / float(steps)
+		var angle := start_angle + sweep_angle * t
+		_telegraph_arc_line.add_point(global_position + Vector2.from_angle(angle) * arc_radius)
+	_telegraph_arc_line.show()
 
 
 func _refresh_laser_lines(directions: Array[Vector2], warning: bool) -> void:
@@ -393,32 +474,114 @@ func _refresh_laser_lines(directions: Array[Vector2], warning: bool) -> void:
 		if i >= directions.size():
 			lines[i].hide()
 			continue
+
 		var direction := directions[i].normalized()
 		var origin := global_position
-		var end_point := origin + direction * laser_range
-		var query := PhysicsRayQueryParameters2D.create(origin, end_point)
-		query.collision_mask = 1
-		query.exclude = [get_rid()]
-		var hit := get_world_2d().direct_space_state.intersect_ray(query)
-		if not hit.is_empty():
-			end_point = hit["position"]
-			var collider = hit["collider"]
-			if not warning and collider == _player and _player.has_method("take_damage"):
-				_player.take_damage(999999.0)
-				if _laser_phase == 0:
-					return
+		var points: PackedVector2Array
+		if _laser_pattern == LaserPattern.BOUNCE:
+			points = _trace_bouncing_laser(origin, direction, warning)
+		else:
+			points = _trace_straight_laser(origin, direction, warning)
+
+		if _laser_phase == 0:
+			return
 
 		var line := lines[i]
 		line.global_position = Vector2.ZERO
-		line.clear_points()
-		line.add_point(origin)
-		line.add_point(end_point)
+		line.points = points
 		line.width = laser_width * (1.8 if warning else 1.0)
 		line.show()
 
 	var hidden_lines := _beam_lines if warning else _warning_lines
 	for line in hidden_lines:
 		line.hide()
+
+
+func _trace_straight_laser(origin: Vector2, direction: Vector2, warning: bool) -> PackedVector2Array:
+	var end_point := origin + direction * laser_range
+	var query := PhysicsRayQueryParameters2D.create(origin, end_point)
+	query.collision_mask = 1
+	var exclude: Array[RID] = [get_rid()]
+	if warning and _player is CollisionObject2D:
+		exclude.append((_player as CollisionObject2D).get_rid())
+	query.exclude = exclude
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		end_point = hit["position"]
+		var collider = hit["collider"]
+		if not warning and collider == _player and _player.has_method("take_damage"):
+			_player.take_damage(999999.0)
+	return PackedVector2Array([origin, end_point])
+
+
+func _trace_bouncing_laser(start_origin: Vector2, start_direction: Vector2, warning: bool) -> PackedVector2Array:
+	var points := PackedVector2Array([start_origin])
+	var cur_origin := start_origin
+	var cur_dir := start_direction.normalized()
+	var space_state := get_world_2d().direct_space_state
+	var max_segments := laser_max_bounces + 1
+
+	for _segment in range(max_segments):
+		var arena_hit := _intersect_ray_with_arena_border(cur_origin, cur_dir)
+		var max_dist := laser_range
+		if not arena_hit.is_empty():
+			max_dist = minf(max_dist, float(arena_hit["distance"]))
+
+		var ray_end := cur_origin + cur_dir * max_dist
+		var query := PhysicsRayQueryParameters2D.create(cur_origin, ray_end)
+		query.collision_mask = 1
+		var exclude: Array[RID] = [get_rid()]
+		if warning and _player is CollisionObject2D:
+			exclude.append((_player as CollisionObject2D).get_rid())
+		query.exclude = exclude
+
+		var hit := space_state.intersect_ray(query)
+		if not hit.is_empty():
+			var hit_pos: Vector2 = hit["position"]
+			points.append(hit_pos)
+			var collider = hit["collider"]
+			if not warning and collider == _player and _player.has_method("take_damage"):
+				_player.take_damage(999999.0)
+				break
+
+			var hit_normal: Vector2 = hit["normal"]
+			if hit_normal.length_squared() < 0.0001:
+				break
+			var normal := hit_normal.normalized()
+			cur_dir = cur_dir.bounce(normal).normalized()
+			cur_origin = hit_pos + normal * 1.5
+		elif not arena_hit.is_empty() and float(arena_hit["distance"]) <= laser_range:
+			var hit_pos: Vector2 = arena_hit["position"]
+			var hit_normal: Vector2 = arena_hit["normal"]
+			points.append(hit_pos)
+			cur_dir = cur_dir.bounce(hit_normal).normalized()
+			cur_origin = hit_pos + hit_normal * 1.5
+		else:
+			points.append(ray_end)
+			break
+
+	return points
+
+
+func _intersect_ray_with_arena_border(origin: Vector2, direction: Vector2) -> Dictionary:
+	var oc := origin - arena_center
+	var b := oc.dot(direction)
+	var c := oc.length_squared() - arena_radius * arena_radius
+	var disc := b * b - c
+	if disc < 0.0:
+		return {}
+	var dist := -b + sqrt(disc)
+	if dist <= 0.001:
+		return {}
+	var hit_pos := origin + direction * dist
+	var inward_normal := (arena_center - hit_pos).normalized()
+	if inward_normal.length_squared() < 0.0001:
+		return {}
+	return {
+		"distance": dist,
+		"position": hit_pos,
+		"normal": inward_normal,
+	}
 
 
 func _aim_angle_at_player() -> float:
@@ -436,3 +599,5 @@ func _cancel_laser() -> void:
 		line.hide()
 	for line in _beam_lines:
 		line.hide()
+	if _telegraph_arc_line != null:
+		_telegraph_arc_line.hide()
