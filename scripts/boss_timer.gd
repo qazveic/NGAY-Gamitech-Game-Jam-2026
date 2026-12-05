@@ -2,8 +2,6 @@ extends Label
 ## Shows the boss survival countdown without a progress bar.
 
 @export var boss_path: NodePath
-@export var label_prefix: String = "BOSS"
-@export var dead_text: String = "BOSS DEFEATED"
 
 
 func _ready() -> void:
@@ -16,17 +14,10 @@ func _ready() -> void:
 		var duration = boss.get("countdown_duration")
 		if duration != null:
 			_on_timer_changed(float(duration), float(duration))
-	if boss.has_signal("died"):
-		boss.died.connect(_on_boss_died)
 
 
 func _on_timer_changed(seconds_left: float, _duration: float) -> void:
-	text = "%s: %s" % [label_prefix, _format_time(seconds_left)]
-
-
-func _on_boss_died() -> void:
-	if dead_text != "":
-		text = dead_text
+	text = _format_time(seconds_left)
 
 
 func _format_time(seconds: float) -> String:

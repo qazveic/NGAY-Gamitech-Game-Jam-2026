@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://k54nqjubv0q" path="res://scripts/arena.gd" id="4_arena"]
 [ext_resource type="PackedScene" uid="uid://4vxrmjtkcqi5" path="res://scenes/boss.tscn" id="5_boss"]
 [ext_resource type="Script" uid="uid://dq1xfsxefpv3c" path="res://scripts/respawn_label.gd" id="6_respawn_label"]
-[ext_resource type="Script" path="res://scripts/boss_timer.gd" id="7_boss_timer"]
+[ext_resource type="Script" uid="uid://bnd6ve1p3diuc" path="res://scripts/boss_timer.gd" id="7_boss_timer"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(48, 48)
@@ -118,7 +118,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 36
-text = "BOSS: 05:00"
+text = "05:00"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("7_boss_timer")
