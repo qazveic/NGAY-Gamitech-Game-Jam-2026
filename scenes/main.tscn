@@ -8,6 +8,8 @@
 [ext_resource type="Script" uid="uid://dq1xfsxefpv3c" path="res://scripts/respawn_label.gd" id="6_respawn_label"]
 [ext_resource type="Script" uid="uid://bnd6ve1p3diuc" path="res://scripts/boss_timer.gd" id="7_boss_timer"]
 [ext_resource type="Script" path="res://scripts/battle_camera.gd" id="8_battle_camera"]
+[ext_resource type="Script" path="res://scripts/healing_drop_manager.gd" id="9_healing_manager"]
+[ext_resource type="PackedScene" path="res://scenes/healing_pickup.tscn" id="10_healing_pickup"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(48, 48)
@@ -44,6 +46,11 @@ color = Color(0.11, 0.13, 0.17, 1)
 [node name="Arena" type="Node2D" parent="." unique_id=1236587549]
 z_index = -10
 script = ExtResource("4_arena")
+
+[node name="HealingDropManager" type="Node" parent="."]
+script = ExtResource("9_healing_manager")
+pickup_scene = ExtResource("10_healing_pickup")
+arena_path = NodePath("../Arena")
 
 [node name="Player" type="CharacterBody2D" parent="." unique_id=343422104]
 script = ExtResource("1_player")
