@@ -146,8 +146,14 @@ func _physics_process(delta: float) -> void:
 
 
 func take_damage(_amount: float = 1.0) -> void:
-	# The encounter is won by surviving until the countdown ends.
-	pass
+	if _is_dead or not _timer_running:
+		return
+
+	# Each player bullet hit shortens the boss countdown by three seconds.
+	time_remaining = maxf(time_remaining - 3.0, 0.0)
+	timer_changed.emit(time_remaining, countdown_duration)
+	if time_remaining <= 0.0:
+		_win()
 
 
 func _win() -> void:
