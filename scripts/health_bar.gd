@@ -43,7 +43,9 @@ func _on_health_changed(current_health: float, max_health: float) -> void:
 		_health_label.text = "%s: %s / %s" % [label_prefix, _format_hp(current_health), _format_hp(max_health)]
 
 
+#region New Code Region
 func _on_timer_changed(seconds_left: float, duration: float) -> void:
+#endregion
 	max_value = duration
 	value = seconds_left
 	if _health_label != null:

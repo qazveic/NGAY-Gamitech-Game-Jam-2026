@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://4vxrmjtkcqi5" path="res://scenes/boss.tscn" id="5_boss"]
 [ext_resource type="Script" uid="uid://dq1xfsxefpv3c" path="res://scripts/respawn_label.gd" id="6_respawn_label"]
 [ext_resource type="Script" uid="uid://bnd6ve1p3diuc" path="res://scripts/boss_timer.gd" id="7_boss_timer"]
+[ext_resource type="Script" path="res://scripts/battle_camera.gd" id="8_battle_camera"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(48, 48)
@@ -68,6 +69,10 @@ texture = ExtResource("2_arrow")
 zoom = Vector2(0.6, 0.6)
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
+script = ExtResource("8_battle_camera")
+player_path = NodePath("..")
+boss_path = NodePath("../../Boss")
+arena_path = NodePath("../../Arena")
 
 [node name="Boss" parent="." unique_id=1536212869 instance=ExtResource("5_boss")]
 position = Vector2(380, -180)

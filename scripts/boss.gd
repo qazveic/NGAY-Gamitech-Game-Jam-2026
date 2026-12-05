@@ -76,6 +76,7 @@ var _contact_damage_timer: float = 0.0
 var _player: Node2D = null
 
 var _next_laser_time: float = 240.0
+var _highest_unlocked_laser_tier: int = 0
 var _laser_pattern: int = LaserPattern.SWEEP_180
 var _laser_phase: int = 0 # 0 idle, 1 warning, 2 firing
 var _laser_phase_time: float = 0.0
@@ -192,6 +193,7 @@ func _on_player_died() -> void:
 	time_remaining = countdown_duration
 	_timer_running = false
 	_next_laser_time = maxf(countdown_duration - 60.0, 0.0)
+	_highest_unlocked_laser_tier = 0
 	_cancel_laser()
 	timer_changed.emit(time_remaining, countdown_duration)
 
@@ -358,14 +360,35 @@ func _new_laser_line(color: Color, width_value: float) -> Line2D:
 	return line
 
 
-func _get_laser_pattern_for_time(seconds_left: float) -> int:
+func _get_laser_unlock_tier(seconds_left: float) -> int:
 	if seconds_left > 180.0:
-		return LaserPattern.SWEEP_180
+		return 1
 	if seconds_left > 120.0:
-		return LaserPattern.SPIN_360
+		return 2
 	if seconds_left > 60.0:
-		return LaserPattern.BOUNCE
-	return LaserPattern.FOLLOW_PLAYER
+		return 3
+	return 4
+
+
+func _get_unlocked_laser_patterns(seconds_left: float) -> Array[int]:
+	var unlocked: Array[int] = [LaserPattern.SWEEP_180]
+	var tier := _get_laser_unlock_tier(seconds_left)
+	if tier >= 2:
+		unlocked.append(LaserPattern.SPIN_360)
+	if tier >= 3:
+		unlocked.append(LaserPattern.BOUNCE)
+	if tier >= 4:
+		unlocked.append(LaserPattern.FOLLOW_PLAYER)
+	return unlocked
+
+
+func _pick_laser_pattern_for_time(seconds_left: float) -> int:
+	var tier := _get_laser_unlock_tier(seconds_left)
+	var unlocked := _get_unlocked_laser_patterns(seconds_left)
+	if tier > _highest_unlocked_laser_tier:
+		_highest_unlocked_laser_tier = tier
+		return unlocked[unlocked.size() - 1]
+	return unlocked[randi() % unlocked.size()]
 
 
 func _get_laser_active_duration() -> float:
@@ -386,7 +409,7 @@ func _begin_minute_laser() -> void:
 		# Keep the scheduled mark queued until the player is alive.
 		return
 
-	_laser_pattern = _get_laser_pattern_for_time(time_remaining)
+	_laser_pattern = _pick_laser_pattern_for_time(time_remaining)
 	_laser_base_angle = _aim_angle_at_player()
 	_laser_current_angle = _laser_base_angle
 	_laser_spin_sign = -1.0 if randf() < 0.5 else 1.0
