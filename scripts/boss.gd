@@ -207,6 +207,9 @@ func _on_player_died() -> void:
 
 func _on_player_respawned() -> void:
 	if not _is_dead:
+		_next_laser_time = maxf(countdown_duration - 60.0, 0.0)
+		_highest_unlocked_laser_tier = 0
+		_cancel_laser()
 		_timer_running = true
 		timer_changed.emit(time_remaining, countdown_duration)
 
@@ -379,7 +382,11 @@ func _get_laser_unlock_tier(seconds_left: float) -> int:
 
 
 func _get_unlocked_laser_patterns(seconds_left: float) -> Array[int]:
-	var unlocked: Array[int] = [LaserPattern.SWEEP_180]
+	var unlocked: Array[int] = []
+	var first_laser_time := maxf(countdown_duration - 60.0, 0.0)
+	if seconds_left <= first_laser_time:
+		unlocked.append(LaserPattern.SWEEP_180)
+
 	var tier := _get_laser_unlock_tier(seconds_left)
 	if tier >= 2:
 		unlocked.append(LaserPattern.SPIN_360)
@@ -393,6 +400,8 @@ func _get_unlocked_laser_patterns(seconds_left: float) -> Array[int]:
 func _pick_laser_pattern_for_time(seconds_left: float) -> int:
 	var tier := _get_laser_unlock_tier(seconds_left)
 	var unlocked := _get_unlocked_laser_patterns(seconds_left)
+	if unlocked.is_empty():
+		return -1
 	if tier > _highest_unlocked_laser_tier:
 		_highest_unlocked_laser_tier = tier
 		return unlocked[unlocked.size() - 1]
@@ -417,7 +426,11 @@ func _begin_minute_laser() -> void:
 		# Keep the scheduled mark queued until the player is alive.
 		return
 
-	_laser_pattern = _pick_laser_pattern_for_time(time_remaining)
+	var selected_pattern := _pick_laser_pattern_for_time(time_remaining)
+	if selected_pattern < 0:
+		return
+
+	_laser_pattern = selected_pattern
 	_laser_base_angle = _aim_angle_at_player()
 	_laser_current_angle = _laser_base_angle
 	_laser_spin_sign = -1.0 if randf() < 0.5 else 1.0
@@ -471,7 +484,17 @@ func _update_laser(delta: float) -> void:
 		_refresh_laser_lines([direction], false)
 		if _laser_phase_time <= 0.0:
 			_cancel_laser()
-			_next_laser_time = floorf(maxf(time_remaining - 0.001, 0.0) / laser_interval) * laser_interval
+			_schedule_next_laser()
+
+
+func _schedule_next_laser() -> void:
+	var first_laser_time := maxf(countdown_duration - 60.0, 0.0)
+	if time_remaining >= first_laser_time:
+		_next_laser_time = 0.0
+		return
+
+	# The 15-second repeats begin only after the first laser at the 4:00 mark.
+	_next_laser_time = floorf(maxf(time_remaining - 0.001, 0.0) / laser_interval) * laser_interval
 
 
 func _refresh_telegraph_arc(visible_arc: bool) -> void:
