@@ -91,9 +91,12 @@ var _beam_lines: Array[Line2D] = []
 var _telegraph_arc_line: Line2D = null
 
 @onready var _contact_area: Area2D = $ContactArea
+@onready var _idle_sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var _dead_sprite: AnimatedSprite2D = $AnimatedSprite2D2
 
 
 func _ready() -> void:
+	_idle_sprite.play(&"idle")
 	add_to_group(&"boss")
 	countdown_duration = maxf(countdown_duration, 1.0)
 	time_remaining = countdown_duration
@@ -193,6 +196,10 @@ func _win() -> void:
 	_is_dead = true
 	_timer_running = false
 	_cancel_laser()
+	_idle_sprite.stop()
+	_idle_sprite.hide()
+	_dead_sprite.show()
+	_dead_sprite.play(&"dead")
 	died.emit()
 
 
