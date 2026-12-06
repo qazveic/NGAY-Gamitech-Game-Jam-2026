@@ -13,10 +13,15 @@ extends Camera2D
 @export var framing_padding: float = 220.0
 @export var arena_margin: float = 120.0
 
+@export_group("Screen Shake")
+@export var shake_strength: float = 12.0
+@export var shake_duration: float = 0.28
+
 var _player: Node2D = null
 var _boss: Node2D = null
 var _arena_center: Vector2 = Vector2.ZERO
 var _arena_radius: float = 1600.0
+var _shake_time_left: float = 0.0
 
 
 func _ready() -> void:
@@ -61,8 +66,17 @@ func _physics_process(delta: float) -> void:
 
 	var pos_weight := 1.0 - exp(-follow_smooth_speed * delta)
 	var zoom_weight := 1.0 - exp(-zoom_smooth_speed * delta)
-	global_position = global_position.lerp(target_pos, pos_weight)
+	_shake_time_left = maxf(_shake_time_left - delta, 0.0)
+	var shake_offset := Vector2.ZERO
+	if _shake_time_left > 0.0:
+		var intensity := shake_strength * (_shake_time_left / maxf(shake_duration, 0.001))
+		shake_offset = Vector2(randf_range(-intensity, intensity), randf_range(-intensity, intensity))
+	global_position = global_position.lerp(target_pos + shake_offset, pos_weight)
 	zoom = zoom.lerp(target_zoom, zoom_weight)
+
+
+func shake_screen() -> void:
+	_shake_time_left = maxf(_shake_time_left, shake_duration)
 
 
 func _compute_shared_frame(player_pos: Vector2, boss_pos: Vector2) -> Dictionary:

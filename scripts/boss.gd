@@ -484,6 +484,10 @@ func _update_laser(delta: float) -> void:
 			_laser_phase_time = _get_laser_active_duration()
 			_laser_elapsed = 0.0
 			_laser_current_angle = _laser_base_angle
+			if _laser_pattern == LaserPattern.BOUNCE and _player != null:
+				var camera := _player.get_node_or_null("Camera2D")
+				if camera != null and camera.has_method("shake_screen"):
+					camera.shake_screen()
 			_refresh_telegraph_arc(false)
 	elif _laser_phase == 2:
 		_laser_elapsed += delta
