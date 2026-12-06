@@ -1,35 +1,61 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://7c7criq3t0bk"]
 
-[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dnr0f7ah06kog" path="res://scripts/main_menu.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://cuonss3jqyb5m" path="res://assets/fonts/monogram-extended.ttf" id="2_ekxnf"]
+[ext_resource type="Texture2D" uid="uid://1mec4yk87k1y" path="res://assets/sel_putih_idle.png" id="3_8ln24"]
+[ext_resource type="Script" uid="uid://cy8lu3q6fqp8u" path="res://scripts/menu_option.gd" id="3_menu_option"]
+[ext_resource type="Script" uid="uid://4x1367hnw2ec" path="res://scripts/player.gd" id="4_player"]
+[ext_resource type="Texture2D" uid="uid://b2uymxbtuturo" path="res://assets/line_arrow.png" id="5_arrow"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_background"]
-bg_color = Color(0.055, 0.075, 0.105, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.17, 0.24, 0.31, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-content_margin_left = 52.0
-content_margin_top = 44.0
-content_margin_right = 52.0
-content_margin_bottom = 44.0
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8jcpw"]
+size = Vector2(48, 48)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
-bg_color = Color(0.16, 0.72, 0.52, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 24.0
-content_margin_top = 14.0
-content_margin_right = 24.0
-content_margin_bottom = 14.0
+[sub_resource type="AtlasTexture" id="AtlasTexture_rtw2f"]
+atlas = ExtResource("3_8ln24")
+region = Rect2(0, 0, 32, 32)
 
-[node name="MainMenu" type="Control"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_oa1go"]
+atlas = ExtResource("3_8ln24")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tbmy8"]
+atlas = ExtResource("3_8ln24")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jk1qb"]
+atlas = ExtResource("3_8ln24")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_q8ido"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rtw2f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oa1go")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tbmy8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jk1qb")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="MenuTopWallShape"]
+size = Vector2(1200, 48)
+
+[sub_resource type="RectangleShape2D" id="MenuBottomWallShape"]
+size = Vector2(1200, 48)
+
+[sub_resource type="RectangleShape2D" id="MenuSideWallShape"]
+size = Vector2(48, 720)
+
+[node name="MainMenu" type="Control" unique_id=1226659807]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -38,26 +64,17 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=972222789]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 color = Color(0.035, 0.047, 0.067, 1)
-mouse_filter = 2
 
-[node name="Accent" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 5
-anchor_right = 1.0
-offset_bottom = 6.0
-grow_horizontal = 2
-color = Color(0.16, 0.72, 0.52, 1)
-mouse_filter = 2
-
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1155121679]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -65,28 +82,129 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MenuPanel" type="PanelContainer" parent="CenterContainer"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_background")
+[node name="MenuPlayer" type="CharacterBody2D" parent="." unique_id=249237053]
+position = Vector2(900, 360)
+script = ExtResource("4_player")
+arena_radius = 2000.0
 
-[node name="MenuLayout" type="VBoxContainer" parent="CenterContainer/MenuPanel"]
-layout_mode = 2
-theme_override_constants/separation = 30
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MenuPlayer" unique_id=1904645706]
+shape = SubResource("RectangleShape2D_8jcpw")
 
-[node name="Title" type="Label" parent="CenterContainer/MenuPanel/MenuLayout"]
-layout_mode = 2
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="MenuPlayer" unique_id=429404724]
+position = Vector2(4.7683716e-07, 1.6250017)
+scale = Vector2(2.375, 2.8359377)
+sprite_frames = SubResource("SpriteFrames_q8ido")
+autoplay = "default"
+
+[node name="FacingArrow" type="Sprite2D" parent="MenuPlayer" unique_id=351711993]
+texture_filter = 1
+position = Vector2(105, 0)
+scale = Vector2(3.35, 2)
+texture = ExtResource("5_arrow")
+
+[node name="MenuBounds" type="StaticBody2D" parent="." unique_id=70570515 groups=["menu_boundary"]]
+
+[node name="TopWall" type="CollisionShape2D" parent="MenuBounds" unique_id=70337452]
+position = Vector2(576, -24)
+shape = SubResource("MenuTopWallShape")
+
+[node name="BottomWall" type="CollisionShape2D" parent="MenuBounds" unique_id=952093705]
+position = Vector2(576, 672)
+shape = SubResource("MenuBottomWallShape")
+
+[node name="LeftWall" type="CollisionShape2D" parent="MenuBounds" unique_id=805368739]
+position = Vector2(-24, 324)
+shape = SubResource("MenuSideWallShape")
+
+[node name="RightWall" type="CollisionShape2D" parent="MenuBounds" unique_id=667675283]
+position = Vector2(1176, 324)
+shape = SubResource("MenuSideWallShape")
+
+[node name="Title" type="Label" parent="." unique_id=1224604120]
+z_index = 1
+layout_mode = 0
+offset_left = 60.0
+offset_top = 10.0
+offset_right = 374.0
+offset_bottom = 169.0
 theme_override_colors/font_color = Color(0.93, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 44
-text = "5 MINUTES COUNTDOWN"
-horizontal_alignment = 1
+theme_override_fonts/font = ExtResource("2_ekxnf")
+theme_override_font_sizes/font_size = 300
+text = "5"
 
-[node name="StartButton" type="Button" parent="CenterContainer/MenuPanel/MenuLayout"]
-custom_minimum_size = Vector2(260, 64)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.035, 0.047, 0.067, 1)
-theme_override_colors/font_hover_color = Color(0.035, 0.047, 0.067, 1)
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_button")
-theme_override_styles/hover = SubResource("StyleBoxFlat_button")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_button")
-text = "START"
+[node name="Title" type="Label" parent="Title" unique_id=1042617438]
+z_index = 1
+layout_mode = 0
+offset_left = 120.0
+offset_top = 44.0
+offset_right = 474.0
+offset_bottom = 215.0
+theme_override_colors/font_color = Color(0.93, 0.96, 1, 1)
+theme_override_fonts/font = ExtResource("2_ekxnf")
+theme_override_font_sizes/font_size = 105
+text = "MINUTES
+COUNTDOWN"
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1303352798]
+z_index = 1
+layout_mode = 0
+offset_left = 70.0
+offset_top = 300.0
+offset_right = 80.0
+offset_bottom = 310.0
+color = Color(0.92941177, 0.9607843, 1, 1)
+
+[node name="ColorRect5" type="ColorRect" parent="." unique_id=1714266166]
+z_index = 1
+layout_mode = 0
+offset_left = 70.0
+offset_top = 350.0
+offset_right = 80.0
+offset_bottom = 460.0
+color = Color(0.92941177, 0.9607843, 1, 1)
+
+[node name="ColorRect2" type="ColorRect" parent="." unique_id=808063229]
+z_index = 1
+layout_mode = 0
+offset_left = 70.0
+offset_top = 240.0
+offset_right = 80.0
+offset_bottom = 260.0
+color = Color(0.92941177, 0.9607843, 1, 0.50980395)
+
+[node name="ColorRect3" type="ColorRect" parent="." unique_id=1724753994]
+z_index = 1
+layout_mode = 0
+offset_left = 70.0
+offset_top = 260.0
+offset_right = 80.0
+offset_bottom = 280.0
+color = Color(0.92941177, 0.9607843, 1, 0.6666667)
+
+[node name="ColorRect4" type="ColorRect" parent="." unique_id=740444266]
+z_index = 1
+layout_mode = 0
+offset_left = 70.0
+offset_top = 280.0
+offset_right = 80.0
+offset_bottom = 300.0
+color = Color(0.92941177, 0.9607843, 1, 0.8235294)
+
+[node name="StartOption" type="Control" parent="." unique_id=500527855]
+z_index = 1
+anchors_preset = 0
+offset_left = 60.0
+offset_top = 285.0
+offset_right = 295.0
+offset_bottom = 375.0
+script = ExtResource("3_menu_option")
+
+[node name="ExitOption" type="Control" parent="." unique_id=447906014]
+z_index = 1
+anchors_preset = 0
+offset_left = 60.0
+offset_top = 435.0
+offset_right = 286.0
+offset_bottom = 525.0
+script = ExtResource("3_menu_option")
+label_text = "EXIT"

@@ -262,7 +262,7 @@ func _bounce_off_statues(pre_slide_velocity: Vector2) -> void:
 	for i in get_slide_collision_count():
 		var collision := get_slide_collision(i)
 		var collider := collision.get_collider()
-		if collider != null and collider.is_in_group(&"statue"):
+		if collider != null and (collider.is_in_group(&"statue") or collider.is_in_group(&"menu_boundary")):
 			var normal := collision.get_normal()
 			if pre_slide_velocity.dot(normal) < 0.0:
 				velocity = pre_slide_velocity.bounce(normal) * bounce_restitution
