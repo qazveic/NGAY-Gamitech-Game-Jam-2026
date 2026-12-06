@@ -212,7 +212,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"dead",
-"speed": 5.0
+"speed": 10.0
 }]
 
 [node name="Boss" type="CharacterBody2D" unique_id=412456383]
@@ -234,9 +234,9 @@ animation = &"idle"
 autoplay = "idle"
 
 [node name="AnimatedSprite2D2" type="AnimatedSprite2D" parent="." unique_id=2063850758]
+visible = false
 position = Vector2(-4.2500095, -8.500006)
 scale = Vector2(6.7031255, 7.406249)
-visible = false
 sprite_frames = SubResource("SpriteFrames_prmmw")
 animation = &"dead"
 frame = 1
