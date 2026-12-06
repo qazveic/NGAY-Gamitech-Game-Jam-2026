@@ -73,7 +73,7 @@ border_color = Color(0, 0, 0, 0)
 [node name="root" type="Node2D" unique_id=1487148722]
 script = ExtResource("11_game_scene")
 
-[node name="PauseMenu" parent="." instance=ExtResource("12_pause_menu")]
+[node name="PauseMenu" parent="." unique_id=898768964 instance=ExtResource("12_pause_menu")]
 
 [node name="BackgroundLayer" type="CanvasLayer" parent="." unique_id=1252453800]
 layer = -1
@@ -126,7 +126,7 @@ frame_progress = 0.77812254
 
 [node name="Boss" parent="." unique_id=1536212869 instance=ExtResource("5_boss")]
 process_mode = 1
-position = Vector2(380, -180)
+position = Vector2(641, -318)
 player_path = NodePath("../Player")
 arena_path = NodePath("../Arena")
 
@@ -179,19 +179,20 @@ script = ExtResource("7_boss_timer")
 boss_path = NodePath("../../Boss")
 
 [node name="RespawnLabel" type="Label" parent="HUD" unique_id=2041613897]
+theme_override_fonts/font = ExtResource("10_eb6dy")
 visible = false
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -160.0
-offset_top = -40.0
-offset_right = 160.0
-offset_bottom = 40.0
+offset_left = -240.0
+offset_top = -60.0
+offset_right = 240.0
+offset_bottom = 60.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 36
 text = "YOU DIED
 Respawning in 5..."
 horizontal_alignment = 1
