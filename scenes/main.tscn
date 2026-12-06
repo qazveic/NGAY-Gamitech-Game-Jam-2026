@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/healing_drop_manager.gd" id="9_healing_manager"]
 [ext_resource type="PackedScene" path="res://scenes/healing_pickup.tscn" id="10_healing_pickup"]
 [ext_resource type="Script" path="res://scripts/game_scene.gd" id="11_game_scene"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="12_pause_menu"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(48, 48)
@@ -70,6 +71,8 @@ border_color = Color(0, 0, 0, 0)
 
 [node name="root" type="Node2D" unique_id=1487148722]
 script = ExtResource("11_game_scene")
+
+[node name="PauseMenu" parent="." instance=ExtResource("12_pause_menu")]
 
 [node name="BackgroundLayer" type="CanvasLayer" parent="." unique_id=1252453800]
 layer = -1
