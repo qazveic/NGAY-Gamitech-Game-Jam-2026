@@ -9,6 +9,7 @@ extends Node2D
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_pause_menu.resume_requested.connect(_resume_game)
+	_pause_menu.resume_countdown_finished.connect(_unpause_game)
 	_pause_menu.restart_requested.connect(_restart_game)
 	_pause_menu.menu_requested.connect(_back_to_menu)
 	_pause_menu.hide_menu()
@@ -25,9 +26,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _resume_game() -> void:
-	_pause_menu.hide_menu()
-	get_tree().paused = false
+	if not _pause_menu.is_counting_down():
+		_pause_menu.start_resume_countdown()
 
+func _unpause_game() -> void:
+	get_tree().paused = false
 
 func _restart_game() -> void:
 	get_tree().paused = false

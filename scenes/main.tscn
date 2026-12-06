@@ -87,15 +87,18 @@ grow_vertical = 2
 color = Color(0.11, 0.13, 0.17, 1)
 
 [node name="Arena" type="Node2D" parent="." unique_id=1236587549]
+process_mode = 1
 z_index = -10
 script = ExtResource("4_arena")
 
 [node name="HealingDropManager" type="Node" parent="." unique_id=533256806]
+process_mode = 1
 script = ExtResource("9_healing_manager")
 pickup_scene = ExtResource("10_healing_pickup")
 arena_path = NodePath("../Arena")
 
 [node name="Player" type="CharacterBody2D" parent="." unique_id=343422104]
+process_mode = 1
 script = ExtResource("1_player")
 arena_path = NodePath("../Arena")
 
@@ -122,6 +125,7 @@ autoplay = "default"
 frame_progress = 0.77812254
 
 [node name="Boss" parent="." unique_id=1536212869 instance=ExtResource("5_boss")]
+process_mode = 1
 position = Vector2(380, -180)
 player_path = NodePath("../Player")
 arena_path = NodePath("../Arena")
