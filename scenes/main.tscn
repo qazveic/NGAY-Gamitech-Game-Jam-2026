@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/healing_pickup.tscn" id="10_healing_pickup"]
 [ext_resource type="Script" uid="uid://bgw875luq8ynl" path="res://scripts/game_scene.gd" id="11_game_scene"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="12_pause_menu"]
+[ext_resource type="Script" uid="uid://8iqwi4cjowtt" path="res://scripts/background_particles.gd" id="background_particles"]
 [ext_resource type="AudioStream" uid="uid://cdcjbyyd5jem7" path="res://assets/sfx/BEEP_Targeting Loop_06.wav" id="13_shoot_sfx"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_jncid"]
@@ -80,17 +81,25 @@ script = ExtResource("11_game_scene")
 layer = -1
 
 [node name="Background" type="ColorRect" parent="BackgroundLayer" unique_id=1252453803]
+process_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.11, 0.13, 0.17, 1)
+color = Color(0.1137255, 0.0196078, 0.027451, 1.0)
 
+[node name="WorldParticles" type="Node2D" parent="."]
+process_mode = 1
+z_index = -20
+script = ExtResource("background_particles")
 [node name="Arena" type="Node2D" parent="." unique_id=1236587549]
 process_mode = 1
 z_index = -10
 script = ExtResource("4_arena")
+arena_floor_color = Color(0.28235295, 0.078431375, 0.09019608, 0)
+minor_grid_color = Color(0.41960785, 0.101960786, 0.12156863, 0)
+major_grid_color = Color(0.56078434, 0.18039216, 0.2, 0)
 
 [node name="HealingDropManager" type="Node" parent="." unique_id=533256806]
 process_mode = 1
@@ -185,7 +194,6 @@ script = ExtResource("7_boss_timer")
 boss_path = NodePath("../../Boss")
 
 [node name="RespawnLabel" type="Label" parent="HUD" unique_id=2041613897]
-theme_override_fonts/font = ExtResource("10_eb6dy")
 visible = false
 anchors_preset = 8
 anchor_left = 0.5
@@ -198,6 +206,7 @@ offset_right = 240.0
 offset_bottom = 60.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_fonts/font = ExtResource("10_eb6dy")
 theme_override_font_sizes/font_size = 36
 text = "YOU DIED
 Respawning in 5..."

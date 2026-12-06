@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://cy8lu3q6fqp8u" path="res://scripts/menu_option.gd" id="3_menu_option"]
 [ext_resource type="Script" uid="uid://4x1367hnw2ec" path="res://scripts/player.gd" id="4_player"]
 [ext_resource type="Texture2D" uid="uid://b2uymxbtuturo" path="res://assets/line_arrow.png" id="5_arrow"]
+[ext_resource type="Script" path="res://scripts/background_particles.gd" id="background_particles"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8jcpw"]
 size = Vector2(48, 48)
@@ -65,6 +66,7 @@ grow_vertical = 2
 script = ExtResource("1_script")
 
 [node name="Background" type="ColorRect" parent="." unique_id=972222789]
+z_index = -20
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -72,8 +74,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.035, 0.047, 0.067, 1)
-
+color = Color(0.1137255, 0.0196078, 0.027451, 1.0)
+[node name="BackgroundParticles" type="Node2D" parent="."]
+z_index = -10
+viewport_sized = true
+script = ExtResource("background_particles")
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1155121679]
 layout_mode = 1
 anchors_preset = 15

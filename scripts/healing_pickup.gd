@@ -2,22 +2,18 @@ extends Area2D
 
 @export var heal_amount: float = 2.0
 
-const OUTER_COLOR := Color(0.08, 0.24, 0.14, 1.0)
-const INNER_COLOR := Color(0.18, 0.85, 0.38, 1.0)
-const PLUS_COLOR := Color(1.0, 1.0, 1.0, 1.0)
+const HEAL_TEXTURE: Texture2D = preload("res://assets/heal.png")
 
 
 func _ready() -> void:
 	add_to_group(&"healing_pickup")
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	body_entered.connect(_on_body_entered)
 	queue_redraw()
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 22.0, OUTER_COLOR)
-	draw_circle(Vector2.ZERO, 18.0, INNER_COLOR)
-	draw_rect(Rect2(-4.0, -13.0, 8.0, 26.0), PLUS_COLOR)
-	draw_rect(Rect2(-13.0, -4.0, 26.0, 8.0), PLUS_COLOR)
+	draw_texture_rect(HEAL_TEXTURE, Rect2(-16.0, -16.0, 32.0, 32.0), false)
 
 
 func _on_body_entered(body: Node2D) -> void:
