@@ -12,12 +12,12 @@
 [ext_resource type="Script" uid="uid://duv7kjmskbish" path="res://scripts/healing_drop_manager.gd" id="9_healing_manager"]
 [ext_resource type="FontFile" uid="uid://cuonss3jqyb5m" path="res://assets/fonts/monogram-extended.ttf" id="10_eb6dy"]
 [ext_resource type="PackedScene" path="res://scenes/healing_pickup.tscn" id="10_healing_pickup"]
-[ext_resource type="Script" path="res://scripts/game_scene.gd" id="11_game_scene"]
+[ext_resource type="Script" uid="uid://bgw875luq8ynl" path="res://scripts/game_scene.gd" id="11_game_scene"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="12_pause_menu"]
 [ext_resource type="AudioStream" uid="uid://cdcjbyyd5jem7" path="res://assets/sfx/BEEP_Targeting Loop_06.wav" id="13_shoot_sfx"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
-size = Vector2(48, 48)
+[sub_resource type="CircleShape2D" id="CircleShape2D_jncid"]
+radius = 22.36068
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_choun"]
 atlas = ExtResource("5_85g3d")
@@ -74,7 +74,7 @@ border_color = Color(0, 0, 0, 0)
 [node name="root" type="Node2D" unique_id=1487148722]
 script = ExtResource("11_game_scene")
 
-[node name="PauseMenu" parent="." instance=ExtResource("12_pause_menu")]
+[node name="PauseMenu" parent="." unique_id=898768964 instance=ExtResource("12_pause_menu")]
 
 [node name="BackgroundLayer" type="CanvasLayer" parent="." unique_id=1252453800]
 layer = -1
@@ -88,15 +88,18 @@ grow_vertical = 2
 color = Color(0.11, 0.13, 0.17, 1)
 
 [node name="Arena" type="Node2D" parent="." unique_id=1236587549]
+process_mode = 1
 z_index = -10
 script = ExtResource("4_arena")
 
 [node name="HealingDropManager" type="Node" parent="." unique_id=533256806]
+process_mode = 1
 script = ExtResource("9_healing_manager")
 pickup_scene = ExtResource("10_healing_pickup")
 arena_path = NodePath("../Arena")
 
 [node name="Player" type="CharacterBody2D" parent="." unique_id=343422104]
+process_mode = 1
 script = ExtResource("1_player")
 arena_path = NodePath("../Arena")
 
@@ -106,7 +109,7 @@ volume_db = -6.0
 max_distance = 1400.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=161227586]
-shape = SubResource("RectangleShape2D_player")
+shape = SubResource("CircleShape2D_jncid")
 
 [node name="FacingArrow" type="Sprite2D" parent="Player" unique_id=201121985]
 texture_filter = 1
@@ -128,22 +131,18 @@ autoplay = "default"
 frame_progress = 0.77812254
 
 [node name="Boss" parent="." unique_id=1536212869 instance=ExtResource("5_boss")]
-position = Vector2(380, -180)
+process_mode = 1
+position = Vector2(641, -318)
 player_path = NodePath("../Player")
 arena_path = NodePath("../Arena")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=126658261]
 
-[node name="HintLabel" type="Label" parent="HUD" unique_id=1982145594]
-offset_left = 16.0
-offset_top = 16.0
-text = "Move: WASD or Arrow Keys"
-
 [node name="HealthBar" type="ProgressBar" parent="HUD" unique_id=380665645]
 offset_left = 16.0
-offset_top = 48.0
+offset_top = 16.0
 offset_right = 236.0
-offset_bottom = 72.0
+offset_bottom = 40.0
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
 max_value = 10.0
@@ -186,19 +185,20 @@ script = ExtResource("7_boss_timer")
 boss_path = NodePath("../../Boss")
 
 [node name="RespawnLabel" type="Label" parent="HUD" unique_id=2041613897]
+theme_override_fonts/font = ExtResource("10_eb6dy")
 visible = false
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -160.0
-offset_top = -40.0
-offset_right = 160.0
-offset_bottom = 40.0
+offset_left = -240.0
+offset_top = -60.0
+offset_right = 240.0
+offset_bottom = 60.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 36
 text = "YOU DIED
 Respawning in 5..."
 horizontal_alignment = 1
