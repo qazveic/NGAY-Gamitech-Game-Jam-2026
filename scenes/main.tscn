@@ -1,18 +1,55 @@
 [gd_scene format=3 uid="uid://cdqjimx4t7xba"]
 
 [ext_resource type="Script" uid="uid://4x1367hnw2ec" path="res://scripts/player.gd" id="1_player"]
-[ext_resource type="Texture2D" uid="uid://ds5pk5uirxokx" path="res://assets/facing_arrow.png" id="2_arrow"]
+[ext_resource type="Texture2D" uid="uid://b2uymxbtuturo" path="res://assets/line_arrow.png" id="3_85g3d"]
 [ext_resource type="Script" uid="uid://bejnimfnrnoxj" path="res://scripts/health_bar.gd" id="3_health_bar"]
 [ext_resource type="Script" uid="uid://k54nqjubv0q" path="res://scripts/arena.gd" id="4_arena"]
+[ext_resource type="Texture2D" uid="uid://1mec4yk87k1y" path="res://assets/sel_putih_idle.png" id="5_85g3d"]
 [ext_resource type="PackedScene" uid="uid://4vxrmjtkcqi5" path="res://scenes/boss.tscn" id="5_boss"]
 [ext_resource type="Script" uid="uid://dq1xfsxefpv3c" path="res://scripts/respawn_label.gd" id="6_respawn_label"]
 [ext_resource type="Script" uid="uid://bnd6ve1p3diuc" path="res://scripts/boss_timer.gd" id="7_boss_timer"]
-[ext_resource type="Script" path="res://scripts/battle_camera.gd" id="8_battle_camera"]
+[ext_resource type="Script" uid="uid://cohi61bsvmfne" path="res://scripts/battle_camera.gd" id="8_battle_camera"]
 [ext_resource type="Script" path="res://scripts/healing_drop_manager.gd" id="9_healing_manager"]
 [ext_resource type="PackedScene" path="res://scenes/healing_pickup.tscn" id="10_healing_pickup"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_choun"]
+atlas = ExtResource("5_85g3d")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ya4ey"]
+atlas = ExtResource("5_85g3d")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eb6dy"]
+atlas = ExtResource("5_85g3d")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trceg"]
+atlas = ExtResource("5_85g3d")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_q8ido"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_choun")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ya4ey")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eb6dy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trceg")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
 bg_color = Color(0.08, 0.1, 0.14, 0.9)
@@ -56,30 +93,27 @@ arena_path = NodePath("../Arena")
 script = ExtResource("1_player")
 arena_path = NodePath("../Arena")
 
-[node name="Square" type="ColorRect" parent="Player" unique_id=558334807]
-offset_left = -24.0
-offset_top = -24.0
-offset_right = 24.0
-offset_bottom = 24.0
-color = Color(0.25, 0.78, 0.96, 1)
-
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=161227586]
 shape = SubResource("RectangleShape2D_player")
 
 [node name="FacingArrow" type="Sprite2D" parent="Player" unique_id=201121985]
 texture_filter = 1
-position = Vector2(40, 0)
-scale = Vector2(2, 2)
-texture = ExtResource("2_arrow")
+position = Vector2(105.00001, -1.1920929e-07)
+scale = Vector2(3.35, 1.9999999)
+texture = ExtResource("3_85g3d")
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=2142779942]
 zoom = Vector2(0.6, 0.6)
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 script = ExtResource("8_battle_camera")
-player_path = NodePath("..")
-boss_path = NodePath("../../Boss")
-arena_path = NodePath("../../Arena")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player" unique_id=391876394]
+position = Vector2(-1.4901161e-08, 1.5000027)
+scale = Vector2(2.3867188, 2.7812498)
+sprite_frames = SubResource("SpriteFrames_q8ido")
+autoplay = "default"
+frame_progress = 0.77812254
 
 [node name="Boss" parent="." unique_id=1536212869 instance=ExtResource("5_boss")]
 position = Vector2(380, -180)
