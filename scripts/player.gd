@@ -36,6 +36,7 @@ var _fire_cooldown: float = 0.0
 var _spawn_position: Vector2 = Vector2.ZERO
 
 @onready var _collision_shape: CollisionShape2D = $CollisionShape2D
+@onready var _shoot_sfx: AudioStreamPlayer2D = get_node_or_null("ShootSFX") as AudioStreamPlayer2D
 
 
 func _ready() -> void:
@@ -178,6 +179,8 @@ func _handle_auto_fire(delta: float) -> void:
 func _shoot() -> void:
 	if bullet_scene == null or get_parent() == null:
 		return
+	if _shoot_sfx != null:
+		_shoot_sfx.play()
 	var bullet := bullet_scene.instantiate()
 	var forward := Vector2.RIGHT.rotated(rotation)
 	get_parent().add_child(bullet)

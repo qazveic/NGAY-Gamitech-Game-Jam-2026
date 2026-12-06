@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://7c7criq3t0bk"]
+[gd_scene format=3 uid="uid://cjn1kb3dgixcj"]
 
 [ext_resource type="Script" uid="uid://dnr0f7ah06kog" path="res://scripts/main_menu.gd" id="1_script"]
 [ext_resource type="FontFile" uid="uid://cuonss3jqyb5m" path="res://assets/fonts/monogram-extended.ttf" id="2_ekxnf"]

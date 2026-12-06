@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/healing_pickup.tscn" id="10_healing_pickup"]
 [ext_resource type="Script" path="res://scripts/game_scene.gd" id="11_game_scene"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="12_pause_menu"]
+[ext_resource type="AudioStream" uid="uid://cdcjbyyd5jem7" path="res://assets/sfx/BEEP_Targeting Loop_06.wav" id="13_shoot_sfx"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(48, 48)
@@ -98,6 +99,11 @@ arena_path = NodePath("../Arena")
 [node name="Player" type="CharacterBody2D" parent="." unique_id=343422104]
 script = ExtResource("1_player")
 arena_path = NodePath("../Arena")
+
+[node name="ShootSFX" type="AudioStreamPlayer2D" parent="Player"]
+stream = ExtResource("13_shoot_sfx")
+volume_db = -6.0
+max_distance = 1400.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=161227586]
 shape = SubResource("RectangleShape2D_player")
