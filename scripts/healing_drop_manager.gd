@@ -12,6 +12,7 @@ var _arena_radius: float = 1360.0
 var _elapsed_time: float = 0.0
 var _spawn_timer: float = 0.0
 var _spawn_times: Array[float] = []
+var _active_pickups: Array[Node2D] = []
 
 
 func _ready() -> void:
@@ -22,7 +23,17 @@ func _ready() -> void:
 		var radius_value = arena.get("radius")
 		if radius_value != null:
 			_arena_radius = float(radius_value)
+
+	call_deferred("_connect_player_respawn")
 	_schedule_next_drop()
+
+
+func _connect_player_respawn() -> void:
+	var player := get_tree().get_first_node_in_group(&"player")
+	if player != null and player.has_signal("respawned"):
+		var callback := Callable(self, "_on_player_respawned")
+		if not player.respawned.is_connected(callback):
+			player.respawned.connect(callback)
 
 
 func _process(delta: float) -> void:
@@ -37,6 +48,13 @@ func _process(delta: float) -> void:
 	if _spawn_times.size() < max_drops_per_minute:
 		_spawn_pickup()
 	_schedule_next_drop()
+
+
+func _on_player_respawned() -> void:
+	for pickup in _active_pickups:
+		if is_instance_valid(pickup):
+			pickup.queue_free()
+	_active_pickups.clear()
 
 
 func _schedule_next_drop() -> void:
@@ -61,3 +79,4 @@ func _spawn_pickup() -> void:
 	var distance := sqrt(randf()) * spawn_radius
 	pickup.global_position = _arena_center + Vector2.from_angle(angle) * distance
 	scene_root.add_child(pickup)
+	_active_pickups.append(pickup)
