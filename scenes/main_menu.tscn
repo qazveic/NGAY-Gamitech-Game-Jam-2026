@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://cjn1kb3dgixcj"]
+[gd_scene format=3 uid="uid://7c7criq3t0bk"]
 
 [ext_resource type="Script" uid="uid://dnr0f7ah06kog" path="res://scripts/main_menu.gd" id="1_script"]
 [ext_resource type="FontFile" uid="uid://cuonss3jqyb5m" path="res://assets/fonts/monogram-extended.ttf" id="2_ekxnf"]
@@ -6,9 +6,10 @@
 [ext_resource type="Script" uid="uid://cy8lu3q6fqp8u" path="res://scripts/menu_option.gd" id="3_menu_option"]
 [ext_resource type="Script" uid="uid://4x1367hnw2ec" path="res://scripts/player.gd" id="4_player"]
 [ext_resource type="Texture2D" uid="uid://b2uymxbtuturo" path="res://assets/line_arrow.png" id="5_arrow"]
+[ext_resource type="Script" uid="uid://8iqwi4cjowtt" path="res://scripts/background_particles.gd" id="background_particles"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_8jcpw"]
-size = Vector2(48, 48)
+[sub_resource type="CircleShape2D" id="CircleShape2D_jbj1t"]
+radius = 23.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rtw2f"]
 atlas = ExtResource("3_8ln24")
@@ -65,6 +66,7 @@ grow_vertical = 2
 script = ExtResource("1_script")
 
 [node name="Background" type="ColorRect" parent="." unique_id=972222789]
+z_index = -20
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -72,7 +74,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.035, 0.047, 0.067, 1)
+color = Color(0.1137255, 0.0196078, 0.027451, 1)
+
+[node name="BackgroundParticles" type="Node2D" parent="." unique_id=161475696]
+z_index = -10
+script = ExtResource("background_particles")
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1155121679]
 layout_mode = 1
@@ -88,7 +94,7 @@ script = ExtResource("4_player")
 arena_radius = 2000.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MenuPlayer" unique_id=1904645706]
-shape = SubResource("RectangleShape2D_8jcpw")
+shape = SubResource("CircleShape2D_jbj1t")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="MenuPlayer" unique_id=429404724]
 position = Vector2(4.7683716e-07, 1.6250017)
@@ -98,7 +104,7 @@ autoplay = "default"
 
 [node name="FacingArrow" type="Sprite2D" parent="MenuPlayer" unique_id=351711993]
 texture_filter = 1
-position = Vector2(105, 0)
+position = Vector2(207, 0)
 scale = Vector2(3.35, 2)
 texture = ExtResource("5_arrow")
 
